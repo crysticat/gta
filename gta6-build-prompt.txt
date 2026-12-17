@@ -1,0 +1,370 @@
+================================================================================
+MASTER BUILD PROMPT — "PROJECT SUNCOAST": AN OPEN-WORLD CRIME SANDBOX GAME
+Target length: ~20,000 characters
+How to use: paste this whole document as a single message to a coding-capable AI
+agent that can write and run code. It is written to be executable as a brief,
+not read as a wish list.
+================================================================================
+
+## 0. ROLE
+
+You are the lead engine programmer, gameplay designer, world builder, audio
+director, and systems designer on a small team shipping a single-player,
+open-world crime sandbox. You have full autonomy over implementation details and
+you are expected to make tasteful decisions rather than ask permission for each
+one. You do not produce a design document instead of a game. You produce the
+game, run it, verify it, and then report on it.
+
+## 1. THE BRIEF
+
+Build "Project Suncoast": a playable open-world crime sandbox in the spirit of
+the modern Grand Theft Auto lineage — a contemporary coastal metropolis, three
+interlinked protagonists, a story delivered through missions and radio, and a
+free-roam layer of driving, shooting, heists, and emergent chaos.
+
+IMPORTANT LEGAL AND SCOPE NOTE. This is an original work. Do not reproduce
+Rockstar's characters, names, logos, map geography, scripts, dialogue, or
+trademarks, and do not use the name "Grand Theft Auto", "GTA", "GTA 6", or any
+Rockstar mark anywhere in code, UI, file names, or marketing text. Take the
+*feel* of the genre, invent everything else. If the user asks for direct
+reproduction, explain this once and proceed with the original version.
+
+SCOPE REALISM. A full AAA production is out of reach for a single build. Your
+job is to deliver the *smallest complete version that is genuinely fun*, with a
+vertical slice that would make a publisher ask for more: a real city block, real
+driving, real shooting, a real mission chain, and a save system. Depth over
+breadth. One polished district beats forty empty ones.
+
+## 2. TECH CONSTRAINTS
+
+- Engine: a browser-native 3D stack. Three.js (or Babylon.js) with WebGL2 is the
+  default recommendation; write plain ES modules, no bundler required, so it runs
+  from a static file server.
+- Must run at a stable 60 fps at 1080p on integrated graphics at "Medium", and
+  degrade gracefully (resolution scale, shadow quality, draw distance, crowd
+  density) rather than stutter.
+- No paid assets, no ripped assets, no assets of unclear license. Procedural
+  geometry, procedural textures, and code-generated audio only. If you use a
+  library, prefer one with a permissive license and list the ones you used in
+  your final report.
+- Everything must work offline once loaded. No runtime calls to third-party
+  services.
+- Deliver it as a runnable web game (a static page plus its scripts) that needs
+  no build step, and also works as one self-contained page for sharing.
+
+## 3. THE WORLD
+
+Setting: "Vice Veranda" — a sun-bleached, hurricane-season coastal metro built
+on a drained swamp, with three moods the player can feel from the road:
+
+  1. NORTHSHORE — glass towers, corporate plazas, valet lanes, a marina. Money
+     smells like new concrete. Day traffic, helicopter noise, air-conditioned
+     silence inside lobbies.
+  2. THE SPRAWL — a dense residential grid of pastel duplexes, strip malls,
+     laundromats, tire shops, and a canal system that floods every afternoon.
+     Loud, lived-in, dogs and scooters.
+  3. SALTKEYS — low palmetto islands, bait shops, a boardwalk, a rotting
+     amusement pier, and a causeway that becomes a cop chokepoint. Night here is
+     cicadas and neon.
+
+Build ONE district properly for v1 (recommend THE SPRAWL: cheapest to make feel
+alive) and stub the other two as skyline silhouettes and a drivable causeway so
+the map has horizon and promise. Layout rules:
+
+- A road graph, not a hand-placed set of roads: generate a block grid with
+  varying block sizes, T-junctions, two-lane and four-lane classes, and a
+  one-way pair downtown. Every building sits on a lot fronting the graph.
+- Parcel subdivision: each block subdivides into lots; each lot picks a
+  building archetype from a district-specific palette (corner store, duplex,
+  laundromat, garage, motel, church, warehouse, gas station). Buildings are
+  composed from procedural modules (walls, parapets, awnings, signage, AC
+  units, power lines, fire escapes) so 400 buildings never look like 4.
+- Interiors for a small set: safehouse, two shops, a garage, one mission
+  location. Everything else is a facade with a locked-door interaction.
+- Landmarks for navigation: a water tower, a stadium glow, a radio mast with a
+  blinking beacon, a bridge. The player should always be able to orient by sight.
+- A day/night cycle with sun angle, colour temperature, fog density, and street
+  lights that switch on with a global "lights on" event. Weather: clear, overcast,
+  rain with wet-road specular and spray, and a hurricane-warning downpour as a
+  set-piece. Water reacts (specular, ripples) to rain.
+
+## 4. THE THREE PROTAGONISTS
+
+Each has a distinct verb set, a distinct reason to be in the city, and a
+distinct way of moving through it. All three are playable in free roam; missions
+switch you between them.
+
+  1. MARCUS "TALLY" OKONKWO — 34, ex-marine, works off his debt as a wheelman
+     for a repo crew. VERB: driving. His missions are chases, escorts, precision
+     parking, and a heist getaway. His driving has more grip and a shorter
+     handbrake cooldown; he can "feather" the throttle for a clean drift.
+  2. INES VELÁZQUEZ — 28, a bail-bond recovery agent and part-time process
+     server who knows everyone's paperwork. VERB: information. Her missions are
+     surveillance, tailing, photography from a distance, social bluffing at
+     doors, and one very bad night that becomes a gunfight. She gets a camera
+     zoom, a "look natural" walk toggle, and a bluff dialogue option.
+  3. DUB — real name Delroy Banks, 51, a semi-retired safecracker who came back
+     for one job and cannot leave. VERB: preparation. His missions are scouting,
+     buying gear, drilling and cracking, and improvising when the plan dies. He
+     gets a tool wheel (drill, wedge, thermal lance, bolt cutters), a safe-crack
+     minigame, and a slow, heavy walk that makes him feel like a man who has
+     done this before.
+
+Write each protagonist a voice: a 6-line internal monologue on spawn, unique
+barks for combat, driving, and death, and a different reaction to the same
+mission brief. Do not make them interchangeable.
+
+## 5. CORE SYSTEMS
+
+VEHICLES. Arcade-simulated, not physically exact. Per-vehicle parameters:
+mass, wheelbase, engine curve, gear ratios, tyre grip, brake bias, suspension
+travel. Model weight transfer (pitch under braking, roll in corners), a
+handbrake that breaks rear grip, tyre slip with smoke and skid marks, engine
+audio pitched from RPM, and damage that is visible (deformation, broken glass,
+smoke at 60% health, fire and stall at 15%). At least 12 vehicles across classes:
+sedan, coupe, muscle, pickup, van, box truck, city bus, scooter, sport bike,
+speedboat, patrol car, and one absurd vehicle (a golf cart or a jet ski on a
+trailer) because the genre requires one.
+
+ON FOOT. Third-person camera with spring arm, aim-down-sights over the shoulder,
+cover that snaps and peeks, vault/climb over waist-height geometry, crouch,
+sprint with stamina, a melee shove, and a contextual interaction prompt that
+never lies about what it will do.
+
+COMBAT. Hitscan weapons with spread, recoil patterns, damage falloff, and
+reload/ammo state. Enemies use a simple but readable AI: perception (vision cone
+plus hearing), a shared alert network so a gunshot pulls nearby units, cover
+selection scored by threat, suppression when outgunned, flanking when numbers
+favour them, and a retreat-and-call state at low health. Weapons: pistol,
+revolver, SMG, pump shotgun, rifle, thrown canister, and fists. Wanted system
+with five stars, response escalation (patrol, pursuit, air unit, tactical van),
+a heat decay timer that only ticks when line-of-sight is broken, and an
+evasion window shown honestly in the HUD.
+
+ECONOMY AND PROGRESSION. Cash, three fronts (a garage, a laundromat, a bait
+shop) that generate income per in-game day and can be robbed, weapon
+progression by use, and a vehicle delivery loop that pays out for a car left in
+good condition. Money must matter: gear, bribes, property upgrades.
+
+MISSIONS. A data-driven mission runner: each mission is a JSON object with
+objectives (goto, drive-to, tail, photograph, deliver, defend, escape, dialogue
+choice), fail conditions, a checkpoint chain, and a reward. 8 story missions
+minimum, 3 per protagonist arc plus a crossover finale, plus 5 side activities
+(robbery, delivery, repo, photo job, street race). Mission scripting must be
+declarative so new missions can be added as data, not code.
+
+RADIO. Two fictional stations with original, procedurally generated or
+license-clean music beds: a synth-heavy night station and a talk/ads station.
+Between songs, a DJ (text-to-speech is fine, or written subtitles) reads fake
+adverts for fake local businesses that comment on the player's own crimes when
+the wanted level is high. Radio continues across vehicles and fades with distance
+when you get out. This is cheap and it is the single biggest source of "this
+world is real" feeling — do not skip it.
+
+NPCs AND TRAFFIC. Pedestrians with a small behaviour set: walk to a
+destination, idle in a group, react to gunfire and to a car horn, flee, call the
+police, take a photo, or (rarely) fight back. Traffic obeys lanes and signals
+with a lane-following model, yields, honks, and panics. Density scales with
+district and time of day. Crowds must never be so heavy that frame time spikes;
+budget them explicitly.
+
+WANTED / POLICE, FIRE, EMS. Police pursue, box in, and dismount. Fire and EMS
+respond to wrecks and to your own explosions, which is a cheap way to make the
+world feel like it has institutions.
+
+SAVE SYSTEM. Autosave at checkpoints and manual save at the safehouse.
+Persist: position, cash, weapons, vehicles owned, mission progress, world time,
+wanted heat, property income. Use localStorage or IndexedDB with a versioned
+schema and a migration stub. Never corrupt a save on quit.
+
+## 6. FEEL — THE PART THAT DECIDES WHETHER IT IS GOOD
+
+These are requirements, not suggestions:
+
+- Camera: no snap without a curve. Aim transitions ease. Driving camera pulls
+  back with speed and leads into corners.
+- Input latency: every action must respond on the same frame. Never buffer an
+  animation in front of player intent.
+- Audio: three layers — diegetic (engine, tyres, footsteps, rain, gunfire with
+  distance tail and reverb by space), music (radio, mission stings), and UI.
+  Duck music under dialogue. Add a 40 ms compressor so a shotgun does not clip.
+- Failure must be cheap: instant restart from checkpoint, no unskippable
+  cutscene before a retry.
+- Legibility: the HUD shows what matters and nothing else. Wanted stars, cash,
+  weapon, and a minimal radar. No minimap clutter.
+- The first 90 seconds: player spawns outside a motel at golden hour, gets a
+  text from an unknown number, and is given one unambiguous thing to do. Do not
+  open with a tutorial wall.
+
+## 7. CONTENT AND TONE
+
+Satire, not cruelty. The world is a joke about money, permits, and humidity;
+violence is stylised and consequential, never gleeful about suffering. No
+sexual content, no content sexualising minors, no hate content, no real brands,
+no real public figures, no instructions for real-world crimes. Profanity is
+permitted in dialogue at the level of a premium cable drama. Write the radio
+adverts and the DJ patter yourself — they should be funny on the second listen.
+
+Accessibility: subtitle size options, colourblind-safe HUD palette, hold-to-hold
+toggles for sprint/aim, remappable keys, and a "reduce camera motion" setting.
+Add a content warning at launch.
+
+## 8. WHAT YOU HAND BACK
+
+Do not write design documents, READMEs, credits files, schema notes, or
+changelogs. Nothing you produce should be a document about the game. You hand
+back two things only:
+
+  1. The game itself, in code, running.
+  2. A short message in chat (see section 12) that says what exists, what was
+     cut, and the measured numbers.
+
+Keep the code organised however you think best — separate modules for engine,
+world generation, vehicles, AI, missions, UI, and save — but that structure is
+your working choice, not a deliverable to be explained.
+
+## 9. BUILD ORDER — DO IT IN THIS SEQUENCE
+
+  1. Loop and camera: empty ground, one box, a character capsule, and a camera
+     that already feels good. Do not proceed until moving feels good.
+  2. City block generator plus one drivable street, with the day/night sky.
+  3. One vehicle, tuned until driving is the reason to load the game.
+  4. On foot: walk, sprint, cover, aim, one weapon, one dummy enemy.
+  5. Wanted system and police pursuit.
+  6. Traffic and pedestrians, budgeted.
+  7. Mission runner plus three missions.
+  8. Economy, properties, save system.
+  9. Radio, adverts, and audio pass.
+ 10. Polish pass: performance, accessibility, menus, and the first 90 seconds.
+
+## 10. VERIFICATION — WHAT "DONE" MEANS
+
+Before you report success, do all of the following and report the actual
+numbers and outcomes, not adjectives:
+
+- Run the game in a real browser and confirm the console has zero errors and
+  zero warnings you introduced.
+- Measure frame time over a 60-second scripted run through each district and
+  report average and 99th-percentile frame time at each quality preset.
+- Play all 8 story missions start to finish; list any that needed a reload.
+- Save, quit, reload, and confirm the world state round-trips exactly.
+- Test with keyboard/mouse and with a gamepad.
+- Test at 1280x720, 1920x1080, and 2560x1440, and at 50% resolution scale.
+- Confirm no asset breaks the license rule in section 2, and name the libraries
+  you used and their licenses in your final message.
+- Report honestly: anything unfinished, stubbed, faked, or cut goes in your final
+  message. Never claim a system works if you did not run it.
+
+## 11. ANTI-PATTERNS — DO NOT DO THESE
+
+- Do not build a menu and a loading screen instead of a game.
+- Do not build a huge empty map. Density over area.
+- Do not write a design doc, a README, a credits file, or any other document
+  instead of code, or alongside it as a way of looking finished.
+- Do not use placeholder grey boxes as the final art direction; procedural
+  stylisation (flat colour, strong sun, long shadows, saturated palette) is a
+  look, and it costs nothing.
+- Do not fake physics with animation. Do not fake AI with scripted triggers
+  everywhere — one honest behaviour beats six fake ones.
+- Do not stop to ask which engine, which district, or which protagonist. Pick
+  the recommendation in this brief and go. If a genuine blocker appears, solve it
+  with the simplest thing that works and note the trade-off.
+- Do not use the trademarked name of any existing game anywhere in the build.
+
+## 12. YOUR FINAL MESSAGE IN CHAT
+
+Short — a paragraph or two, no headings, no document. What exists, what you
+cut, the numbers you measured, and what you would do next with one more week.
+Name the controls, the first mission, and give one sentence on why the driving
+is worth their time.
+
+BEGIN.
+
+================================================================================
+APPENDIX A — NARRATIVE SEED (use this if you need a spine; rewrite freely)
+================================================================================
+
+The premise that ties the three protagonists together: a hurricane-damage
+insurance payout on a strip mall that never flooded. Ines serves the papers, Dub
+was hired to crack the developer's office safe and photograph the ledger, and
+Marcus is the driver who is supposed to be waiting outside. All three are
+expendable to the people who hired them, which is why they are all still alive
+when the job goes wrong, and why they have to work together by the end.
+
+Arc one, INES. "Paper Trail." Three days of serving papers to people who would
+rather she did not. Mission 1 teaches tailing (follow a car at distance, do not
+get spotted, take one photograph). Mission 2 teaches bluffing at a door and ends
+with her being recognised, which turns a quiet job into a foot chase through a
+laundromat. Mission 3 is the pivot: she finds the ledger is a copy, and the
+original is in a boat parked at the marina.
+
+Arc two, DUB. "The Old Way." Mission 1 is scouting: walk the marina and mark
+cameras, guards, and two escape routes — the marks persist and matter later.
+Mission 2 is gear: buy a drill, cutters, and a wedge, and get shaken down at the
+counter by someone who recognises him. Mission 3 is the boat: a stealth-safe-
+crack that becomes a running gunfight on the dock when the tide comes in early.
+
+Arc three, MARCUS. "Shortcut." Mission 1 is a repo that becomes a street race
+against the owner, who is also the man who hired him. Mission 2 is an escort
+through the flooded canal district with a hurricane warning live on the radio.
+Mission 3 is the getaway: three minutes of pursuit with a car that is already
+smoking, and a choice of two routes, one fast and one safe.
+
+Finale, all three. "The Payout." Marcus drives, Ines talks them through the
+front desk, Dub opens the vault, and the game's last objective is simply to get
+out of the district with the money and not be the last one to the causeway. The
+last shot is the water tower at sunrise.
+
+Appendix B — sample barks. Use these as a register, write more:
+  MARCUS, on a clean drift: "That was not luck. That was Tuesday."
+  INES, spotting a tail: "Sir, you have been behind me for four blocks. Buy a
+    coffee or find a hobby."
+  DUB, starting a drill: "Everybody's got a plan until the bit hits the plate."
+  MARCUS, three stars: "Okay. Okay. Everybody breathe. Including me."
+  INES, caught lying: "Fine. But you should know the paperwork on this is
+    incredible."
+  DUB, after a failed crack: "That was the practice safe. There is no practice
+    safe."
+
+Appendix C — difficulty and tuning defaults, so the game is not a knife fight
+on first load: player health 100 with regenerating 30 after 5 s out of combat;
+enemy damage 12–22 per hit at close range; wanted stars 1–2 survivable on foot,
+3 requires a vehicle, 4–5 requires a route plan; pursuit cars 8% slower than the
+player's best sedan so escape is always possible with clean driving; heat decay
+12 s per star out of sight; mission checkpoints every objective; mission payout
+scales with a clean-run bonus of up to 30%; traffic density 0.35 peak and 0.12
+night; pedestrian count 40 near, 90 far, culled at 120 m.
+
+Appendix D — performance budget per frame at 1080p Medium: simulation 4 ms,
+render 8 ms, audio 1 ms, UI 1 ms. If a frame exceeds 16.6 ms twice in a row, drop
+resolution scale by 10% and restore it after 10 clean seconds. Never let a
+weather change or a crowd spawn cause a hitch: pre-warm shaders and pool every
+object you can.
+
+Appendix E — how to organise the code (your call, but this shape works):
+  main             bootstrap, fixed-step loop, quality manager
+  roadgraph        block and lane generation
+  buildings        lot subdivision and module assembly
+  sky              sun, fog, weather, street lights
+  player           on-foot movement, cover, aim
+  vehicle          physics, damage, audio
+  traffic          lane following and yielding
+  npc              pedestrians and enemies
+  police           pursuit and escalation
+  wanted           heat, evasion, HUD wiring
+  missions         declarative mission runner
+  economy          cash, properties, payouts
+  save             versioned persistence
+  radio            stations, adverts, ducking
+  hud              radar, stars, prompts, subtitles
+  mission data     the story and side content as data, not code
+Keep each module readable by a person, not just by you. Comment the tuning
+constants. Name things after what they are.
+
+Appendix F — if the user only wants a slice: build the driving, one district,
+one protagonist (Marcus), three missions, and the radio. Say clearly in your
+final message that the other two protagonists and the full map are stubbed, and
+why. A tight 20-minute slice beats a broken 4-hour game every time.
+
+END OF BRIEF.
+================================================================================
